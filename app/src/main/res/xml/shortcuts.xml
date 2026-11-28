@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_record_reel"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_record_reel_short"
+        android:shortcutLongLabel="@string/shortcut_record_reel_long">
+        <intent
+            android:action="com.example.SHORTCUT_RECORD_REEL"
+            android:targetPackage="com.aistudio.vibeomax.vxmkqp"
+            android:targetClass="com.example.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_direct_messages"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_dms_short"
+        android:shortcutLongLabel="@string/shortcut_dms_long">
+        <intent
+            android:action="com.example.SHORTCUT_DMS"
+            android:targetPackage="com.aistudio.vibeomax.vxmkqp"
+            android:targetClass="com.example.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_trending_bharat"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_trending_short"
+        android:shortcutLongLabel="@string/shortcut_trending_long">
+        <intent
+            android:action="com.example.SHORTCUT_TRENDING"
+            android:targetPackage="com.aistudio.vibeomax.vxmkqp"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

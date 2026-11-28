@@ -1,0 +1,116 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Explicit safe MIME allowlists (blocks SVG/HTML/executable uploads).
+    // RESIDUAL RISK (Issue 2.4): request.resource.contentType is client-supplied and spoofable.
+    // Keep this check as defense-in-depth, enforce safe contentDisposition on upload/serving,
+    // and perform server-side magic-byte inspection / transcoding before public CDN distribution.
+    function isSafeImage() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+    }
+
+    function isSafeVideo() {
+      return request.resource.contentType in ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp'];
+    }
+
+    function isSafeAudio() {
+      return request.resource.contentType in ['audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/ogg', 'audio/webm', 'audio/wav'];
+    }
+
+    function isSafeMedia() {
+      return isSafeImage() || isSafeVideo() || isSafeAudio();
+    }
+
+    function isAllowedPrivateViewer() {
+      return isSignedIn() && resource.metadata != null && (
+        resource.metadata.get('recipientUid', '') == request.auth.uid ||
+        resource.metadata.get('allowedUids', '').matches('.*(^|,)' + request.auth.uid + '(,|$).*')
+      );
+    }
+
+    // Social posts & reels — default-DENY reads unless owner, explicitly visibility == 'PUBLIC',
+    // or viewer is explicitly allowlisted via custom metadata.
+    // ARCHITECTURE NOTE: Firebase Storage cross-service `firestore.get()` only supports the
+    // `(default)` Firestore database and CANNOT query Vibeo Max's named Firestore database
+    // (`ai-studio-android-vibeomax-6602c85d-cb12-47d7-8eaf-bd77c85fa66c`). Therefore, live
+    // follower/block revocation on direct Storage URLs requires a trusted backend Signed-URL
+    // or metadata-sync service (documented in docs/engineering/CRITICAL_HIGH_REMEDIATION.md).
+    match /posts/{userId}/{allPaths=**} {
+      allow read: if isSignedIn() && (
+        isOwner(userId) ||
+        (
+          resource.metadata != null &&
+          resource.metadata.get('visibility', '') == 'PUBLIC'
+        ) ||
+        isAllowedPrivateViewer()
+      );
+      allow write: if isOwner(userId) &&
+                      request.resource != null &&
+                      request.resource.size > 0 &&
+                      request.resource.size < 50 * 1024 * 1024 &&
+                      isSafeMedia() &&
+                      request.resource.metadata != null &&
+                      request.resource.metadata.get('visibility', '') in ['PUBLIC', 'PRIVATE'];
+      allow delete: if isOwner(userId);
+    }
+
+    // Default-DENY story reads when metadata is missing or visibility is not explicitly PUBLIC
+    match /stories/{userId}/{allPaths=**} {
+      allow read: if isSignedIn() && (
+        isOwner(userId) ||
+        (
+          resource.metadata != null &&
+          resource.metadata.get('isCloseFriends', '') != 'true' &&
+          resource.metadata.get('visibility', '') == 'PUBLIC'
+        ) ||
+        isAllowedPrivateViewer()
+      );
+      allow write: if isOwner(userId) &&
+                      request.resource != null &&
+                      request.resource.size > 0 &&
+                      request.resource.size < 30 * 1024 * 1024 &&
+                      isSafeMedia() &&
+                      request.resource.metadata != null &&
+                      request.resource.metadata.get('visibility', '') in ['PUBLIC', 'CLOSE_FRIENDS', 'PRIVATE'];
+      allow delete: if isOwner(userId);
+    }
+
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) &&
+                      request.resource != null &&
+                      request.resource.size > 0 &&
+                      request.resource.size < 10 * 1024 * 1024 &&
+                      isSafeImage();
+      allow delete: if isOwner(userId);
+    }
+
+    // Private DM media & voice messages — strictly restricted to uploader and allowlisted participant(s)
+    match /private_media/{userId}/{allPaths=**} {
+      allow read: if isOwner(userId) || isAllowedPrivateViewer();
+      allow write: if isOwner(userId) &&
+                      request.resource != null &&
+                      request.resource.size > 0 &&
+                      request.resource.size < 25 * 1024 * 1024 &&
+                      isSafeMedia() &&
+                      request.resource.metadata != null &&
+                      request.resource.metadata.get('visibility', '') == 'PRIVATE';
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

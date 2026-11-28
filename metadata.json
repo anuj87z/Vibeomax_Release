@@ -1,0 +1,6 @@
+{
+  "name": "Vibeo Max",
+  "description": "India-first Liquid Glass social media and creator platform with Stories, Reels, DMs, Live Color Grading, and OLED Battery/Data Saver.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,511 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated owner-isolated user profile, privacy flags, creator metrics, and Liquid Glass settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "username": { "type": "string", "description": "Unique creator handle" },
+        "fullName": { "type": "string", "description": "Display name" },
+        "avatarUrl": { "type": "string", "description": "Profile picture URL" },
+        "bio": { "type": "string", "description": "Multi-line creator biography" },
+        "category": { "type": "string", "description": "Creator category badge" },
+        "website": { "type": "string", "description": "External website URL" },
+        "isVerified": { "type": "boolean", "description": "Server-verified badge status (immutable by standard clients)" },
+        "isProCreator": { "type": "boolean", "description": "Server-verified pro creator status" },
+        "isPrivateAccount": { "type": "boolean", "description": "Whether new followers require explicit approval" },
+        "verifiedUtrNumber": { "type": "string", "description": "Server-verified payment UTR reference (owner/admin only)" },
+        "premiumTier": { "type": "string", "enum": ["FREE", "STANDARD", "PREMIUM_MAX"], "description": "Subscription tier" },
+        "noteText": { "type": "string", "description": "60-char Inbox Note bubble" },
+        "noteMusic": { "type": "string", "description": "Music track attached to Note" },
+        "followersCount": { "type": "integer", "description": "Total follower count" },
+        "followingCount": { "type": "integer", "description": "Total following count" },
+        "animScale": { "type": "number", "description": "Animation speed multiplier (0.0 to 1.5)" },
+        "blurRadius": { "type": "number", "description": "Liquid Glass blur radius in dp (0 to 24)" },
+        "oledBlackMode": { "type": "boolean", "description": "True OLED #000000 battery saver toggle" },
+        "dataSaverMode": { "type": "boolean", "description": "India Smart Data Saver toggle" },
+        "dataSavedMb": { "type": "number", "description": "Total megabytes saved via Smart Data Saver" },
+        "closeFriendsIds": { "type": "string", "description": "Bounded list of close friend handles" },
+        "closeFriendsUids": { "type": "string", "description": "Bounded list of close friend Firebase UIDs" },
+        "themePresetName": { "type": "string", "description": "Selected theme preset identifier" },
+        "accentPresetName": { "type": "string", "description": "Selected accent color preset identifier" },
+        "profileBannerPreset": { "type": "string", "description": "Profile banner gradient preset" },
+        "profileAccentHex": { "type": "string", "description": "Profile accent color identifier" },
+        "vibeAuraMood": { "type": "string", "description": "Vibe Aura mood preset" },
+        "creatorUpiId": { "type": "string", "description": "Creator-configured VPA for tipping" },
+        "districtOrTehsil": { "type": "string", "description": "Regional hyperlocal tag" },
+        "radiusKm": { "type": "integer", "description": "Hyperlocal radius in km" },
+        "noteVoiceDurationSec": { "type": "integer", "description": "Attached voice note duration in seconds" },
+        "showNotificationPreviews": { "type": "boolean", "description": "Whether push notifications show message body preview" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "PostItem": {
+      "title": "PostItem",
+      "description": "Feed post, multi-slide photo carousel, or 9:16 vertical Reel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Author Firebase UID" },
+        "creatorUsername": { "type": "string", "description": "Author handle" },
+        "creatorAvatar": { "type": "string", "description": "Author avatar URL" },
+        "isCreatorVerified": { "type": "boolean", "description": "Author verified badge" },
+        "creatorPremiumTier": { "type": "string", "description": "Author subscription tier" },
+        "creatorBannerPreset": { "type": "string", "description": "Author banner preset" },
+        "mediaUrls": { "type": "string", "description": "Bounded list of Storage media URLs" },
+        "mediaType": { "type": "string", "enum": ["IMAGE", "CAROUSEL", "REEL", "VIDEO"], "description": "Post format" },
+        "caption": { "type": "string", "description": "Post caption with hashtags and mentions" },
+        "location": { "type": "string", "description": "City location tag" },
+        "audioTitle": { "type": "string", "description": "Scrolling audio track title" },
+        "filterPreset": { "type": "string", "description": "Color grading filter preset name" },
+        "brightness": { "type": "number", "description": "Manual brightness adjustment" },
+        "contrast": { "type": "number", "description": "Manual contrast adjustment" },
+        "saturation": { "type": "number", "description": "Manual saturation adjustment" },
+        "vignette": { "type": "number", "description": "Manual vignette intensity" },
+        "likesCount": { "type": "integer", "description": "Atomic likes counter" },
+        "commentsCount": { "type": "integer", "description": "Atomic comments counter" },
+        "viewsCount": { "type": "integer", "description": "Atomic unique views counter" },
+        "taggedUsers": { "type": "string", "description": "Bounded list of tagged usernames" },
+        "collaboratorUsername": { "type": "string", "description": "Co-author handle" },
+        "isPinned": { "type": "boolean", "description": "Pinned on creator grid" },
+        "giftStarsCount": { "type": "integer", "description": "Server-verified gift stars received" },
+        "exploreCategory": { "type": "string", "description": "Explore category filter tag" },
+        "isSpotlightBoosted": { "type": "boolean", "description": "Server-verified Spotlight boost status" },
+        "voiceoverAudioUrl": { "type": "string", "description": "Optional voiceover audio URL" },
+        "musicVolume": { "type": "number", "description": "Music mix level" },
+        "voiceoverVolume": { "type": "number", "description": "Voiceover mix level" },
+        "districtOrTehsil": { "type": "string", "description": "Hyperlocal region" },
+        "radiusKm": { "type": "integer", "description": "Hyperlocal radius" },
+        "creatorUpiId": { "type": "string", "description": "Creator-configured VPA" },
+        "thumbnailUrl": { "type": "string", "description": "Optional video thumbnail URL" },
+        "aiTags": { "type": "string", "description": "Bounded list of AI-generated semantic topic tags" },
+        "aiMood": { "type": "string", "description": "AI-detected post mood label" },
+        "aiMusicVibe": { "type": "string", "description": "AI-detected matching music vibe" },
+        "idempotencyKey": { "type": "string", "description": "Client deduplication key" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "creatorUsername", "mediaType", "createdAt"]
+    },
+    "EngagementRecord": {
+      "title": "EngagementRecord",
+      "description": "Per-user atomic like, save, view, or poll vote record keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Actor Firebase UID matching document ID" },
+        "option": { "type": "string", "enum": ["A", "B"], "description": "Optional poll choice" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour ephemeral story with backend-enforced expiry, Close Friends allowlist, Highlights, and atomic polls.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Story creator UID" },
+        "creatorUsername": { "type": "string", "description": "Story creator handle" },
+        "creatorAvatar": { "type": "string", "description": "Story creator avatar URL" },
+        "mediaUrl": { "type": "string", "description": "Story visual URL" },
+        "caption": { "type": "string", "description": "Story overlay caption" },
+        "musicTag": { "type": "string", "description": "Attached song title" },
+        "filterPreset": { "type": "string", "description": "Applied color filter" },
+        "isCloseFriends": { "type": "boolean", "description": "Close Friends visibility flag" },
+        "allowedViewerUids": { "type": "string", "description": "Bounded allowlist of Close Friends UIDs" },
+        "isHighlight": { "type": "boolean", "description": "Whether story is archived into Highlights" },
+        "highlightTitle": { "type": "string", "description": "Optional Highlight tray label" },
+        "pollQuestion": { "type": "string", "description": "Interactive poll prompt" },
+        "pollOptionA": { "type": "string", "description": "Poll option A label" },
+        "pollOptionB": { "type": "string", "description": "Poll option B label" },
+        "pollVotesA": { "type": "integer", "description": "Atomic votes count for option A" },
+        "pollVotesB": { "type": "integer", "description": "Atomic votes count for option B" },
+        "questionStickerPrompt": { "type": "string", "description": "Question sticker prompt" },
+        "totalGiftStars": { "type": "integer", "description": "Server-verified gift stars count" },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "24-hour expiration timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "creatorUsername", "mediaUrl", "isCloseFriends", "expiresAt", "createdAt"]
+    },
+    "CommentItem": {
+      "title": "CommentItem",
+      "description": "Comment on a feed post or Reel with post-owner pinning and atomic likes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Commenter Firebase UID" },
+        "postId": { "type": "string", "description": "Target post or reel ID" },
+        "authorUsername": { "type": "string", "description": "Commenter username" },
+        "authorAvatar": { "type": "string", "description": "Commenter avatar URL" },
+        "content": { "type": "string", "description": "Comment text content" },
+        "likesCount": { "type": "integer", "description": "Atomic comment heart count" },
+        "isPinned": { "type": "boolean", "description": "Pinned by post owner" },
+        "replyToUsername": { "type": "string", "description": "Optional parent comment username" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "postId", "authorUsername", "content", "createdAt"]
+    },
+    "ChatMessageItem": {
+      "title": "ChatMessageItem",
+      "description": "Direct message item gated by canonical conversation membership and block checks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Sender Firebase UID" },
+        "threadId": { "type": "string", "description": "Canonical conversation thread identifier" },
+        "participantUids": { "type": "string", "description": "2-element list of participant Firebase UIDs" },
+        "senderId": { "type": "string", "description": "Sender Firebase UID" },
+        "recipientUid": { "type": "string", "description": "Recipient Firebase UID" },
+        "peerUsername": { "type": "string", "description": "Chat partner handle" },
+        "senderUsername": { "type": "string", "description": "Sender handle" },
+        "senderName": { "type": "string", "description": "Sender display name (anonymizable on account deletion)" },
+        "receiverUsername": { "type": "string", "description": "Receiver handle" },
+        "inboxCategory": { "type": "string", "enum": ["PRIMARY", "GENERAL", "REQUESTS", "SECRET"], "description": "Inbox filter tab" },
+        "text": { "type": "string", "description": "Message text body" },
+        "mediaUrl": { "type": "string", "description": "Optional attached media URL" },
+        "voiceDurationSec": { "type": "integer", "description": "Voice note duration in seconds" },
+        "replyToText": { "type": "string", "description": "Quoted message preview text" },
+        "reactionEmoji": { "type": "string", "description": "Attached emoji reaction" },
+        "isSeen": { "type": "boolean", "description": "Delivery seen status (recipient-only writable)" },
+        "isEdited": { "type": "boolean", "description": "Whether sender edited the message" },
+        "isDeleted": { "type": "boolean", "description": "Whether sender soft-deleted the message" },
+        "isAnonymized": { "type": "boolean", "description": "Whether sender account was deleted" },
+        "deliveryState": { "type": "string", "enum": ["QUEUED", "SENT", "DELIVERED", "SEEN", "FAILED"], "description": "Message delivery state" },
+        "clientMessageId": { "type": "string", "description": "Idempotency deduplication key" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "threadId", "participantUids", "senderId", "recipientUid", "peerUsername", "createdAt"]
+    },
+    "ConversationThread": {
+      "title": "ConversationThread",
+      "description": "Canonical 1:1 conversation metadata, request acceptance state, and typing indicator.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "description": "Canonical deterministic conversation ID" },
+        "participantUids": { "type": "string", "description": "Immutable 2-element list of participant Firebase UIDs" },
+        "initiatorUid": { "type": "string", "description": "UID who initiated the conversation" },
+        "recipientUid": { "type": "string", "description": "Target recipient UID" },
+        "participantHandles": { "type": "string", "description": "Bounded list of participant usernames" },
+        "status": { "type": "string", "enum": ["REQUEST", "ACCEPTED", "ARCHIVED"], "description": "Thread acceptance state" },
+        "inboxCategory": { "type": "string", "enum": ["PRIMARY", "GENERAL", "REQUESTS", "SECRET"], "description": "Inbox category" },
+        "lastMessageText": { "type": "string", "description": "Preview of last message" },
+        "lastSenderUid": { "type": "string", "description": "UID of last sender" },
+        "typingUid": { "type": "string", "description": "UID currently typing" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last activity timestamp" }
+      },
+      "required": ["threadId", "participantUids", "initiatorUid", "recipientUid", "status", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Directed follow relationship between two users.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "description": "Authenticated follower Firebase UID" },
+        "followerUsername": { "type": "string", "description": "Follower handle" },
+        "targetUsername": { "type": "string", "description": "Followed creator handle" },
+        "targetUid": { "type": "string", "description": "Followed creator UID" },
+        "isFollowing": { "type": "boolean", "description": "Active follow flag" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["followerUid", "followerUsername", "targetUsername", "targetUid", "isFollowing"]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Pending follow request for private accounts.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "description": "Requester Firebase UID" },
+        "targetUid": { "type": "string", "description": "Private account owner Firebase UID" },
+        "requesterUsername": { "type": "string", "description": "Requester handle" },
+        "requesterAvatar": { "type": "string", "description": "Requester avatar URL" },
+        "targetUsername": { "type": "string", "description": "Private account handle" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"], "description": "Request state" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["requesterUid", "targetUid", "requesterUsername", "targetUsername", "status", "createdAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "Activity notification targeted to a specific user.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "description": "Actor Firebase UID" },
+        "targetUid": { "type": "string", "description": "Recipient Firebase UID" },
+        "targetUsername": { "type": "string", "description": "Recipient handle" },
+        "actorUsername": { "type": "string", "description": "Actor handle" },
+        "actorAvatar": { "type": "string", "description": "Actor avatar URL" },
+        "category": { "type": "string", "description": "Notification type" },
+        "actionText": { "type": "string", "description": "Notification summary" },
+        "postThumbnail": { "type": "string", "description": "Optional related media URL" },
+        "targetEntityId": { "type": "string", "description": "Optional deep-link target ID" },
+        "isRead": { "type": "boolean", "description": "Read status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["actorUid", "targetUid", "targetUsername", "actorUsername", "category", "actionText"]
+    },
+    "VisitorRecord": {
+      "title": "VisitorRecord",
+      "description": "Profile visit event.",
+      "type": "object",
+      "properties": {
+        "visitorUid": { "type": "string", "description": "Visitor Firebase UID" },
+        "targetUid": { "type": "string", "description": "Visited profile UID" },
+        "targetUsername": { "type": "string", "description": "Visited handle" },
+        "visitorUsername": { "type": "string", "description": "Visitor handle" },
+        "visitorFullName": { "type": "string", "description": "Visitor display name" },
+        "visitorAvatar": { "type": "string", "description": "Visitor avatar URL" },
+        "actionNote": { "type": "string", "description": "Visit context" },
+        "visitedAt": { "type": "string", "format": "date-time", "description": "Visit timestamp" }
+      },
+      "required": ["visitorUid", "targetUid", "targetUsername", "visitorUsername"]
+    },
+    "MediaRecord": {
+      "title": "MediaRecord",
+      "description": "Media metadata and Storage URL reference with content hash deduplication.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "description": "Unique media identifier" },
+        "uploaderUid": { "type": "string", "description": "Uploader Firebase UID" },
+        "storageUrl": { "type": "string", "description": "Cloud Storage download URL" },
+        "storagePath": { "type": "string", "description": "Cloud Storage object path" },
+        "thumbnailUrl": { "type": "string", "description": "Thumbnail URL" },
+        "contentHash": { "type": "string", "description": "SHA-256 content hash for deduplication" },
+        "mimeType": { "type": "string", "description": "Verified MIME type" },
+        "sizeBytes": { "type": "integer", "description": "Payload size in bytes" },
+        "isPrivate": { "type": "boolean", "description": "Whether media is restricted to allowedUids" },
+        "allowedUids": { "type": "string", "description": "Bounded list of authorized UIDs" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Upload timestamp" }
+      },
+      "required": ["mediaId", "uploaderUid", "mimeType", "isPrivate"]
+    },
+    "CallRoom": {
+      "title": "CallRoom",
+      "description": "Authenticated WebRTC call signaling session with strict caller/callee field isolation and terminal state locking.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "description": "Call room identifier" },
+        "callerUid": { "type": "string", "description": "Caller Firebase UID" },
+        "calleeUid": { "type": "string", "description": "Callee Firebase UID" },
+        "participantUids": { "type": "string", "description": "2-element list of caller and callee UIDs" },
+        "callerUsername": { "type": "string", "description": "Caller handle" },
+        "calleeUsername": { "type": "string", "description": "Callee handle" },
+        "isVideo": { "type": "boolean", "description": "Video call flag" },
+        "status": {
+          "type": "string",
+          "enum": ["OUTGOING_RINGING", "INCOMING_RINGING", "RINGING", "CONNECTING", "CONNECTED", "RECONNECTING", "REJECTED", "DECLINED", "BUSY", "FAILED", "ENDED"],
+          "description": "Formal call state"
+        },
+        "offerSdp": { "type": "string", "description": "Caller-only WebRTC SDP Offer" },
+        "answerSdp": { "type": "string", "description": "Callee-only WebRTC SDP Answer" },
+        "callerCandidates": { "type": "string", "description": "Caller-only ICE candidates" },
+        "calleeCandidates": { "type": "string", "description": "Callee-only ICE candidates" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Signaling timestamp" }
+      },
+      "required": ["callId", "callerUid", "calleeUid", "participantUids", "status"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "UPI payment or tip record strictly pending server-side verification before any entitlement activation.",
+      "type": "object",
+      "properties": {
+        "txId": { "type": "string", "description": "Deterministic transaction ID" },
+        "payerUid": { "type": "string", "description": "Payer Firebase UID" },
+        "recipientUid": { "type": "string", "description": "Recipient creator UID" },
+        "recipientUsername": { "type": "string", "description": "Recipient creator handle" },
+        "payeeUpiId": { "type": "string", "description": "Payee UPI VPA" },
+        "amountInr": { "type": "integer", "description": "Amount in INR" },
+        "currency": { "type": "string", "enum": ["INR"], "description": "Currency code" },
+        "utrNumber": { "type": "string", "description": "12-digit UPI UTR reference" },
+        "purpose": { "type": "string", "enum": ["CREATOR_TIP", "BADGE_STANDARD", "BADGE_PREMIUM_MAX", "POST_BOOST"], "description": "Transaction purpose" },
+        "couponCode": { "type": "string", "description": "Optional server-validated coupon code" },
+        "status": { "type": "string", "enum": ["PENDING_SERVER_VERIFICATION", "UNVERIFIED", "VERIFIED", "FAILED", "REFUNDED"], "description": "Verification status" },
+        "idempotencyKey": { "type": "string", "description": "Unique client idempotency key" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["txId", "payerUid", "amountInr", "purpose", "status", "idempotencyKey", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User-submitted content or user abuse report for moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "description": "Reporter Firebase UID" },
+        "targetType": { "type": "string", "enum": ["POST", "REEL", "STORY", "COMMENT", "USER", "MESSAGE"], "description": "Reported entity type" },
+        "targetId": { "type": "string", "description": "Reported entity ID" },
+        "targetUid": { "type": "string", "description": "Optional target author UID" },
+        "reason": { "type": "string", "enum": ["SPAM", "HARASSMENT", "HATE_SPEECH", "NUDITY", "VIOLENCE", "SCAM_FRAUD", "IMPERSONATION", "OTHER"], "description": "Report category" },
+        "details": { "type": "string", "description": "Optional user description" },
+        "status": { "type": "string", "enum": ["OPEN", "UNDER_REVIEW", "RESOLVED", "DISMISSED"], "description": "Moderation status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "BlockOrRestrictRecord": {
+      "title": "BlockOrRestrictRecord",
+      "description": "Owner-isolated user block or restriction record enforced by Firestore rules.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string", "description": "Blocked or restricted user UID" },
+        "targetUsername": { "type": "string", "description": "Target handle" },
+        "reason": { "type": "string", "description": "Optional reason" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["targetUid", "createdAt"]
+    },
+    "FcmTokenRecord": {
+      "title": "FcmTokenRecord",
+      "description": "Owner-isolated Firebase Cloud Messaging device registration token.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "description": "FCM registration token" },
+        "platform": { "type": "string", "enum": ["ANDROID", "IOS", "WEB"], "description": "Client platform" },
+        "appVersion": { "type": "string", "description": "App version string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last token refresh timestamp" }
+      },
+      "required": ["token", "platform", "updatedAt"]
+    },
+    "UserTasteProfile": {
+      "title": "UserTasteProfile",
+      "description": "Owner-isolated personalization weights, watch-time topic affinities, music moods, hidden post IDs, and Gemini AI taste insights.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "topicWeights": { "type": "object", "description": "Weighted map of topic/hashtag affinity scores" },
+        "musicMoodWeights": { "type": "object", "description": "Weighted map of preferred music categories and moods" },
+        "creatorAffinity": { "type": "object", "description": "Weighted map of preferred creator handles" },
+        "notInterestedPostIds": { "type": "string", "description": "Bounded list of hidden post IDs" },
+        "aiTasteSummary": { "type": "string", "description": "Gemini-synthesized short taste summary" },
+        "aiPreferredTopics": { "type": "string", "description": "Bounded list of Gemini-refined interest topics" },
+        "aiMusicMoods": { "type": "string", "description": "Bounded list of Gemini-refined music moods" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile, privacy toggles, and Liquid Glass settings."
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/PostItem" },
+      "description": "Owner-scoped workspace copy of posts."
+    },
+    "/users/{userId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "Owner-scoped workspace copy of stories."
+    },
+    "/users/{userId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommentItem" },
+      "description": "Owner-scoped workspace copy of comments."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageItem" },
+      "description": "Owner-scoped workspace copy of messages."
+    },
+    "/users/{userId}/taste_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/UserTasteProfile" },
+      "description": "Private owner-isolated AI taste profile and personalization signal weights."
+    },
+    "/users/{userId}/fcm_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmTokenRecord" },
+      "description": "Owner-isolated FCM device push tokens."
+    },
+    "/users/{userId}/blocked_users/{targetUid}": {
+      "schema": { "$ref": "#/entities/BlockOrRestrictRecord" },
+      "description": "Owner-isolated blocked user registry enforced across DMs, calls, comments, and follows."
+    },
+    "/users/{userId}/restricted_users/{targetUid}": {
+      "schema": { "$ref": "#/entities/BlockOrRestrictRecord" },
+      "description": "Owner-isolated restricted user registry."
+    },
+    "/directory_profiles/{username}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated public creator directory without private PII."
+    },
+    "/shared_posts/{postId}": {
+      "schema": { "$ref": "#/entities/PostItem" },
+      "description": "Authenticated feed posts and Reels with atomic engagement counter protection."
+    },
+    "/shared_posts/{postId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user atomic post like receipt."
+    },
+    "/shared_posts/{postId}/saves/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user private post bookmark receipt."
+    },
+    "/shared_posts/{postId}/views/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user unique view receipt."
+    },
+    "/shared_stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "24h ephemeral stories with backend expiry and Close Friends isolation."
+    },
+    "/shared_stories/{storyId}/views/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user story view receipt."
+    },
+    "/shared_stories/{storyId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user story like receipt."
+    },
+    "/shared_stories/{storyId}/poll_votes/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user immutable story poll vote receipt."
+    },
+    "/shared_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommentItem" },
+      "description": "Post and Reel comments with author ownership, post-owner pinning, and atomic likes."
+    },
+    "/shared_comments/{commentId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/EngagementRecord" },
+      "description": "Per-user atomic comment like receipt."
+    },
+    "/shared_follows/{edgeId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Follow graph edges authenticated by followerUid."
+    },
+    "/follow_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FollowRequest" },
+      "description": "Private account follow requests awaiting approval."
+    },
+    "/conversations/{threadId}": {
+      "schema": { "$ref": "#/entities/ConversationThread" },
+      "description": "Participant-isolated canonical conversation metadata."
+    },
+    "/shared_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageItem" },
+      "description": "Participant-isolated direct messages gated by canonical conversation membership."
+    },
+    "/shared_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "Recipient-isolated activity notifications."
+    },
+    "/shared_visitors/{visitId}": {
+      "schema": { "$ref": "#/entities/VisitorRecord" },
+      "description": "Profile visitor records."
+    },
+    "/shared_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaRecord" },
+      "description": "Media metadata records."
+    },
+    "/call_rooms/{callId}": {
+      "schema": { "$ref": "#/entities/CallRoom" },
+      "description": "Participant-isolated WebRTC signaling rooms with caller/callee field isolation."
+    },
+    "/payment_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment ledger requiring server-side verification."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Abuse and policy violation reports."
+    }
+  }
+}

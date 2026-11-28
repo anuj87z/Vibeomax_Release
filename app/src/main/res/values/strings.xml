@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Vibeo Max</string>
+    <string name="default_founder_handle" translatable="false">anuj_singh_yadav</string>
+    <string name="shortcut_record_reel_short">Record Reel</string>
+    <string name="shortcut_record_reel_long">Record CameraX Reel in Studio</string>
+    <string name="shortcut_dms_short">Direct Messages</string>
+    <string name="shortcut_dms_long">Open Direct Messages &amp; Secret Space</string>
+    <string name="shortcut_trending_short">Trending Bharat</string>
+    <string name="shortcut_trending_long">Explore Trending Reels &amp; Nearby Vibe</string>
+</resources>

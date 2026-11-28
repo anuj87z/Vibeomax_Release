@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="vibeo_max_encrypted_session_v4.xml" />
+        <exclude domain="sharedpref" path="vibeo_max_local_session_v4.xml" />
+        <exclude domain="sharedpref" path="vibeo_max_prefs.xml" />
+        <exclude domain="sharedpref" path="vibeo_fresh_server_bus_v4.xml" />
+        <exclude domain="database" path="vibeo_max_local_cache.db" />
+        <exclude domain="database" path="vibeo_max_local_cache.db-wal" />
+        <exclude domain="database" path="vibeo_max_local_cache.db-shm" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="vibeo_max_encrypted_session_v4.xml" />
+        <exclude domain="sharedpref" path="vibeo_max_local_session_v4.xml" />
+        <exclude domain="database" path="vibeo_max_local_cache.db" />
+        <exclude domain="database" path="vibeo_max_local_cache.db-wal" />
+        <exclude domain="database" path="vibeo_max_local_cache.db-shm" />
+    </device-transfer>
+</data-extraction-rules>
