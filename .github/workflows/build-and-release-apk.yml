@@ -22,11 +22,18 @@ on:
         default: 'Automated Vibeo Max APK build ready to install.'
         type: string
   push:
+    branches:
+      - main
+      - master
     tags:
       - 'v*'
 
 permissions:
   contents: write
+
+concurrency:
+  group: vibeo-max-apk-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-release:
@@ -43,7 +50,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Accept Android SDK Licenses
+      - name: Accept Android SDK Licenses & Prepare SDK
         run: |
           SDKMANAGER=""
           if command -v sdkmanager >/dev/null 2>&1; then
@@ -55,6 +62,7 @@ jobs:
           fi
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            yes | "$SDKMANAGER" --install "platforms;android-36.1" >/dev/null 2>&1 || true
           fi
 
       - name: Set up Gradle 9.3.1
