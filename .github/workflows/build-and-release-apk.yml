@@ -53,29 +53,45 @@ jobs:
       - name: Set up Android SDK & Install Android 36.1
         run: |
           ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sudo mkdir -p "${ANDROID_SDK}"
+          sudo chown -R "$(id -u):$(id -g)" "${ANDROID_SDK}"
           echo "ANDROID_HOME=${ANDROID_SDK}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${ANDROID_SDK}" >> "$GITHUB_ENV"
+          echo "sdk.dir=${ANDROID_SDK}" > local.properties
 
-          SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_SDK}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | head -n1)"
+          SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_SDK}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | head -n1 || true)"
           if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager not found in ${ANDROID_SDK}" >&2
-            exit 1
+            mkdir -p "${ANDROID_SDK}/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q -o /tmp/cmdline-tools.zip -d /tmp/cmdline-tools-unpack
+            rm -rf "${ANDROID_SDK}/cmdline-tools/latest"
+            mv /tmp/cmdline-tools-unpack/cmdline-tools "${ANDROID_SDK}/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-tools-unpack
+            SDKMANAGER="${ANDROID_SDK}/cmdline-tools/latest/bin/sdkmanager"
           fi
 
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "${ANDROID_SDK}/platform-tools" >> "$GITHUB_PATH"
 
-          (yes || true) | "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --install \
-            "platform-tools" \
-            "platforms;android-36" \
-            "platforms;android-36.1" \
-            "build-tools;36.0.0" || true
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --licenses >/dev/null 2>&1 || true
+          yes | "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --update || true
+          for pkg in "platform-tools" "build-tools;36.0.0" "build-tools;36.1.0" "platforms;android-36" "platforms;android-36.1"; do
+            echo "Installing Android SDK package: ${pkg}"
+            yes | "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --install "$pkg" || true
+          done
+          yes | "$SDKMANAGER" --sdk_root="${ANDROID_SDK}" --licenses >/dev/null 2>&1 || true
+          echo "Installed SDK platforms:"
+          ls -la "${ANDROID_SDK}/platforms" || true
 
-      - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '9.3.1'
+      - name: Install Gradle 9.3.1
+        run: |
+          mkdir -p "$HOME/.gradle-dist"
+          curl -fsSL "https://services.gradle.org/distributions/gradle-9.3.1-bin.zip" -o /tmp/gradle-9.3.1-bin.zip
+          unzip -q -o /tmp/gradle-9.3.1-bin.zip -d "$HOME/.gradle-dist"
+          rm -f /tmp/gradle-9.3.1-bin.zip
+          echo "$HOME/.gradle-dist/gradle-9.3.1/bin" >> "$GITHUB_PATH"
+          "$HOME/.gradle-dist/gradle-9.3.1/bin/gradle" --version
 
       - name: Prepare Android Signing Keystore
         env:
@@ -120,7 +136,6 @@ jobs:
           PAYMENT_VERIFICATION_URL: ${{ secrets.PAYMENT_VERIFICATION_URL }}
           TURN_CREDENTIAL_ENDPOINT: ${{ secrets.TURN_CREDENTIAL_ENDPOINT }}
         run: |
-          gradle --version
           if [ "$BUILD_TYPE" = "release" ]; then
             gradle :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
           else
