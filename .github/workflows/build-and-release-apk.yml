@@ -4,22 +4,22 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: 'APK Build Type (debug = instant 1-click, release = smaller minified APK)'
-        required: true
+        description: 'Build Type (debug = instant 1-click, release = minified APK)'
+        required: false
         default: 'debug'
         type: choice
         options:
           - debug
           - release
       release_tag:
-        description: 'Custom Release Tag (optional — leave blank for auto tag like v6.5.0-build-1)'
+        description: 'Release Tag (optional — leave blank for auto tag)'
         required: false
         default: ''
         type: string
       release_notes:
         description: 'Release Notes (optional)'
         required: false
-        default: 'Automated Vibeo Max APK build ready to install.'
+        default: 'Vibeo Max APK build ready to install.'
         type: string
   push:
     branches:
@@ -61,8 +61,9 @@ jobs:
             SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           fi
           if [ -n "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-            yes | "$SDKMANAGER" --install "platforms;android-36.1" >/dev/null 2>&1 || true
+            (yes || true) | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            (yes || true) | "$SDKMANAGER" --install "platforms;android-36" >/dev/null 2>&1 || true
+            (yes || true) | "$SDKMANAGER" --install "platforms;android-36.1" >/dev/null 2>&1 || true
           fi
 
       - name: Set up Gradle 9.3.1
@@ -72,12 +73,11 @@ jobs:
 
       - name: Prepare Android Signing Keystore
         env:
-          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+          BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          # Always prepare debug.keystore (used by debugConfig)
           if [ -f "debug.keystore.base64" ]; then
             tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
           elif [ ! -f "debug.keystore" ]; then
@@ -87,7 +87,6 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-          # Prepare release keystore when release build is selected
           if [ "$BUILD_TYPE" = "release" ]; then
             if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
               printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > my-upload-key.jks
@@ -106,22 +105,22 @@ jobs:
 
       - name: Build Android APK
         env:
-          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+          BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
           PLATFORM_MERCHANT_UPI_ID: ${{ secrets.PLATFORM_MERCHANT_UPI_ID }}
           PLATFORM_MERCHANT_NAME: ${{ secrets.PLATFORM_MERCHANT_NAME }}
           PAYMENT_VERIFICATION_URL: ${{ secrets.PAYMENT_VERIFICATION_URL }}
           TURN_CREDENTIAL_ENDPOINT: ${{ secrets.TURN_CREDENTIAL_ENDPOINT }}
         run: |
           if [ "$BUILD_TYPE" = "release" ]; then
-            gradle :app:assembleRelease --no-daemon --stacktrace
+            gradle :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
           else
-            gradle :app:assembleDebug --no-daemon --stacktrace
+            gradle :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
           fi
 
       - name: Prepare Release Metadata & Rename APK
         id: prepare_release
         env:
-          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+          BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
           INPUT_TAG: ${{ inputs.release_tag }}
           INPUT_NOTES: ${{ inputs.release_notes }}
         run: |
@@ -151,12 +150,21 @@ jobs:
           APK_NAME="VibeoMax-${TAG}-${BUILD_TYPE}.apk"
           cp "$SRC_APK" "release-dist/${APK_NAME}"
 
-          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
-          echo "apk_path=release-dist/${APK_NAME}" >> "$GITHUB_OUTPUT"
-          echo "build_type=${BUILD_TYPE}" >> "$GITHUB_OUTPUT"
-          echo "release_notes=${INPUT_NOTES:-Automated Vibeo Max APK build ready to install.}" >> "$GITHUB_OUTPUT"
+          cat > release-dist/notes.md <<EOF
+          ${INPUT_NOTES:-Vibeo Max APK build ready to install.}
+
+          - **Version:** ${VERSION_NAME}
+          - **Build Type:** ${BUILD_TYPE}
+          - **APK File:** \`${APK_NAME}\`
+          EOF
+
+          {
+            echo "version_name=${VERSION_NAME}"
+            echo "release_tag=${TAG}"
+            echo "apk_name=${APK_NAME}"
+            echo "apk_path=release-dist/${APK_NAME}"
+            echo "build_type=${BUILD_TYPE}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload APK to Workflow Artifacts
         uses: actions/upload-artifact@v4
@@ -170,23 +178,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.prepare_release.outputs.release_tag }}
           APK_PATH: ${{ steps.prepare_release.outputs.apk_path }}
-          APK_NAME: ${{ steps.prepare_release.outputs.apk_name }}
           BUILD_TYPE: ${{ steps.prepare_release.outputs.build_type }}
-          VERSION_NAME: ${{ steps.prepare_release.outputs.version_name }}
-          RELEASE_NOTES: ${{ steps.prepare_release.outputs.release_notes }}
         run: |
-          cat > release-dist/notes.md <<EOF
-          ${RELEASE_NOTES}
-
-          - **Version:** ${VERSION_NAME}
-          - **Build Type:** ${BUILD_TYPE}
-          - **APK File:** \`${APK_NAME}\`
-          EOF
-
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$APK_PATH" --clobber
           else
             gh release create "$RELEASE_TAG" "$APK_PATH" \
+              --target "$GITHUB_SHA" \
               --title "Vibeo Max ${RELEASE_TAG} (${BUILD_TYPE^} APK)" \
               --notes-file release-dist/notes.md \
               --latest
