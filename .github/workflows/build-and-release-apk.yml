@@ -21,6 +21,11 @@ on:
         required: false
         default: 'Vibeo Max APK build ready to install.'
         type: string
+      firebase_testers:
+        description: 'Firebase App Distribution Tester Emails (comma-separated, optional)'
+        required: false
+        default: ''
+        type: string
   push:
     branches:
       - main
@@ -214,3 +219,52 @@ jobs:
               --notes-file release-dist/notes.md \
               --latest
           fi
+
+      - name: Distribute APK via Firebase App Distribution
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          SECRET_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          SECRET_FIREBASE_TESTERS: ${{ secrets.FIREBASE_TESTERS }}
+          SECRET_FIREBASE_GROUPS: ${{ secrets.FIREBASE_TESTER_GROUPS }}
+          INPUT_TESTERS: ${{ inputs.firebase_testers }}
+          APK_PATH: ${{ steps.prepare_release.outputs.apk_path }}
+        run: |
+          if [ -z "$FIREBASE_SA_JSON" ]; then
+            echo "Skipping Firebase App Distribution (add FIREBASE_SERVICE_ACCOUNT_JSON secret to enable)."
+            exit 0
+          fi
+
+          SA_FILE="/tmp/firebase-appdist-sa.json"
+          trap 'rm -f "$SA_FILE"' EXIT
+          printf '%s' "$FIREBASE_SA_JSON" > "$SA_FILE"
+          export GOOGLE_APPLICATION_CREDENTIALS="$SA_FILE"
+
+          APP_ID="${SECRET_FIREBASE_APP_ID:-}"
+          if [ -z "$APP_ID" ] && [ -f "app/google-services.json" ]; then
+            APP_ID="$(node -e '
+              const fs = require("fs");
+              const cfg = JSON.parse(fs.readFileSync("app/google-services.json", "utf8"));
+              const match = (cfg.client || []).find(c => c.client_info?.android_client_info?.package_name === "com.aistudio.vibeomax.vxmkqp") || (cfg.client || [])[0];
+              process.stdout.write(match?.client_info?.mobilesdk_app_id || "");
+            ')"
+          fi
+
+          if [ -z "$APP_ID" ]; then
+            echo "Error: FIREBASE_APP_ID not found in secrets or app/google-services.json" >&2
+            exit 1
+          fi
+
+          TESTERS="${INPUT_TESTERS:-$SECRET_FIREBASE_TESTERS}"
+          ARGS=(
+            appdistribution:distribute "$APK_PATH"
+            --app "$APP_ID"
+            --release-notes-file release-dist/notes.md
+          )
+          if [ -n "$TESTERS" ]; then
+            ARGS+=(--testers "$TESTERS")
+          fi
+          if [ -n "$SECRET_FIREBASE_GROUPS" ]; then
+            ARGS+=(--groups "$SECRET_FIREBASE_GROUPS")
+          fi
+
+          npx --yes firebase-tools "${ARGS[@]}"
